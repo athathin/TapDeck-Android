@@ -73,6 +73,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     val presses = mutableStateMapOf<String, PressState>()
 
+    /** Settings (over the deck or the pairing screen). */
+    var settingsOpen by mutableStateOf(false)
+
     /** A short message for the bottom of the screen (shown once, then cleared). */
     var message by mutableStateOf<String?>(null)
 

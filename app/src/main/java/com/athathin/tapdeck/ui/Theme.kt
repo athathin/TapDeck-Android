@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,6 +23,7 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -36,20 +36,22 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.athathin.tapdeck.updates.FollowLook
+import com.athathin.tapdeck.updates.Look
 
-/** TapDeck's colors: the same dark look as the PC app. */
+/** TapDeck's colors: the PC app's dark look, or its light one (Settings › Appearance). */
 object Tap {
-    val Background = Color(0xFF15161C)
-    val Panel = Color(0xFF1D1F28)
-    val Key = Color(0xFF262935)
-    val KeyHover = Color(0xFF30344A)
-    val KeyEmpty = Color(0xFF1B1D25)
-    val Line = Color(0xFF353948)
-    val Text = Color(0xFFF2F2F7)
-    val Muted = Color(0xFF9A9DB0)
+    val Background get() = Look.pick(Color(0xFF15161C), Color(0xFFF3F4F7))
+    val Panel get() = Look.pick(Color(0xFF1D1F28), Color(0xFFFFFFFF))
+    val Key get() = Look.pick(Color(0xFF262935), Color(0xFFEBEDF2))
+    val KeyHover get() = Look.pick(Color(0xFF30344A), Color(0xFFDFE2EB))
+    val KeyEmpty get() = Look.pick(Color(0xFF1B1D25), Color(0xFFE8EAF0))
+    val Line get() = Look.pick(Color(0xFF353948), Color(0xFFD0D4DE))
+    val Text get() = Look.pick(Color(0xFFF2F2F7), Color(0xFF1B1D24))
+    val Muted get() = Look.pick(Color(0xFF9A9DB0), Color(0xFF5E6272))
     val Accent = Color(0xFF7C5CFF)
-    val Good = Color(0xFF3DD68C)
-    val Bad = Color(0xFFFF6B6B)
+    val Good get() = Look.pick(Color(0xFF3DD68C), Color(0xFF16935A))
+    val Bad get() = Look.pick(Color(0xFFFF6B6B), Color(0xFFC9343A))
     val Danger = Color(0xFFE5484D)
     val Gradient = Brush.linearGradient(listOf(Color(0xFF7C5CFF), Color(0xFF2096F3)))
 
@@ -59,8 +61,10 @@ object Tap {
 
 @Composable
 fun TapDeckTheme(content: @Composable () -> Unit) {
+    FollowLook()
+    val scheme = if (Look.dark) darkColorScheme() else lightColorScheme()
     MaterialTheme(
-        colorScheme = darkColorScheme(
+        colorScheme = scheme.copy(
             primary = Tap.Accent,
             onPrimary = Color.White,
             background = Tap.Background,
@@ -73,7 +77,7 @@ fun TapDeckTheme(content: @Composable () -> Unit) {
             surfaceContainer = Tap.Key,
             surfaceContainerHigh = Tap.Panel,
             surfaceContainerHighest = Tap.Key,
-            // messages at the bottom (snackbars) stay dark instead of Android's light ones
+            // messages at the bottom (snackbars) in the app's own colors, not Android's
             inverseSurface = Tap.Key,
             inverseOnSurface = Tap.Text,
             inversePrimary = Tap.Accent,
@@ -172,7 +176,7 @@ fun TapMenu(expanded: Boolean, onDismissRequest: () -> Unit, content: @Composabl
     )
 }
 
-/** Text boxes like the PC app's: dark inside, a thin edge that turns purple while typing. */
+/** Text boxes like the PC app's: the background color inside, a thin edge that turns purple while typing. */
 @Composable
 fun tapFieldColors(): TextFieldColors = OutlinedTextFieldDefaults.colors(
     focusedBorderColor = Tap.Accent,

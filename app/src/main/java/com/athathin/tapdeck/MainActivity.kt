@@ -1,6 +1,7 @@
 package com.athathin.tapdeck
 
 import com.athathin.tapdeck.updates.UpdateColors
+import com.athathin.tapdeck.updates.Look
 import com.athathin.tapdeck.updates.Updates
 import com.athathin.tapdeck.updates.UpdatesHost
 import android.content.BroadcastReceiver
@@ -51,6 +52,7 @@ import androidx.fragment.app.FragmentActivity
 import com.athathin.tapdeck.ui.ClockScreen
 import com.athathin.tapdeck.ui.DeckScreen
 import com.athathin.tapdeck.ui.PairScreen
+import com.athathin.tapdeck.ui.SettingsScreen
 import com.athathin.tapdeck.ui.Tap
 import com.athathin.tapdeck.ui.TapDeckTheme
 import com.google.mlkit.vision.barcode.common.Barcode
@@ -68,7 +70,8 @@ class MainActivity : FragmentActivity() {
         enableEdgeToEdge()
         if (savedInstanceState == null) openLink(intent)
 
-        Updates.init(this, "TapDeck", UpdateColors(Tap.Background, Tap.Panel, Tap.Line, Tap.Text, Tap.Muted, Tap.Accent))
+        Look.init(this)
+        Updates.init(this, "TapDeck", selfUpdate = true) { UpdateColors(Tap.Background, Tap.Panel, Tap.Line, Tap.Text, Tap.Muted, Tap.Accent) }
 
         setContent {
             TapDeckTheme {
@@ -113,7 +116,7 @@ class MainActivity : FragmentActivity() {
                 var dimmed by remember { mutableStateOf(false) }
                 var clock by remember { mutableStateOf(false) }
                 var touches by remember { mutableIntStateOf(0) }
-                val idle = focused && !vm.pairing && vm.current != null && vm.panelButton == null
+                val idle = focused && !vm.pairing && !vm.settingsOpen && vm.current != null && vm.panelButton == null
                 val dimAfter = if (idle && keepOn) vm.dimMinutes else 0
                 val clockAfter = if (idle) vm.clockMinutes else 0
                 LaunchedEffect(dimAfter, clockAfter, touches) {
@@ -142,7 +145,7 @@ class MainActivity : FragmentActivity() {
                 }
 
                 // full screen: Android's status and navigation bars hidden (a swipe from the edge shows them for a moment)
-                val hideBars = vm.fullScreen && !vm.pairing
+                val hideBars = vm.fullScreen && !vm.pairing && !vm.settingsOpen
                 DisposableEffect(hideBars) {
                     val bars = WindowCompat.getInsetsController(window, window.decorView)
                     if (hideBars) {
@@ -166,7 +169,11 @@ class MainActivity : FragmentActivity() {
                         },
                 ) {
                     Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-                        if (vm.pairing || vm.current == null) PairScreen(vm, onScan = ::scan) else DeckScreen(vm)
+                        when {
+                            vm.settingsOpen -> SettingsScreen(vm)
+                            vm.pairing || vm.current == null -> PairScreen(vm, onScan = ::scan)
+                            else -> DeckScreen(vm)
+                        }
                         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
                     }
 

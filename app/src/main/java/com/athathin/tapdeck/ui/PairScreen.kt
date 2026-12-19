@@ -22,11 +22,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,6 +34,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,53 +54,59 @@ import com.athathin.tapdeck.data.DEFAULT_PORT
 fun PairScreen(vm: MainViewModel, onScan: () -> Unit) {
     var byCode by remember { mutableStateOf(false) }
 
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Image(
-            painterResource(R.drawable.ic_launcher_foreground), contentDescription = null,
-            modifier = Modifier.size(96.dp).clip(RoundedCornerShape(24.dp)).background(Tap.Gradient),
-        )
-        Spacer(Modifier.height(16.dp))
-        Text("Connect to your PC", fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = Tap.Text)
-        Spacer(Modifier.height(10.dp))
-        Text(
-            "On the PC, open TapDeck and click \"Pair a phone\". The phone must be on the same Wi-Fi as the PC.",
-            color = Tap.Muted, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 420.dp),
-        )
-        Spacer(Modifier.height(26.dp))
-
-        if (vm.pairBusy) {
-            CircularProgressIndicator(color = Tap.Accent)
-            Spacer(Modifier.height(12.dp))
-            Text("Connecting…", color = Tap.Muted)
-        } else if (!byCode) {
-            TapButton("Scan the QR code", onScan, Modifier.widthIn(min = 240.dp), kind = TapButtonKind.Accent, icon = Icons.Filled.QrCodeScanner, big = true)
-            Spacer(Modifier.height(10.dp))
-            TapButton("Type the code instead", { byCode = true; vm.search() }, Modifier.widthIn(min = 240.dp), big = true)
-        } else {
-            CodeEntry(vm)
-            Spacer(Modifier.height(8.dp))
-            TextButton(onClick = { byCode = false }) { Text("Scan the QR code instead", color = Tap.Muted) }
-        }
-
-        vm.pairError?.let {
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Image(
+                painterResource(R.drawable.ic_launcher_foreground), contentDescription = null,
+                modifier = Modifier.size(96.dp).clip(RoundedCornerShape(24.dp)).background(Tap.Gradient),
+            )
             Spacer(Modifier.height(16.dp))
-            Text(it, color = Tap.Bad, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 420.dp))
-        }
+            Text("Connect to your PC", fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = Tap.Text)
+            Spacer(Modifier.height(10.dp))
+            Text(
+                "On the PC, open TapDeck and click \"Pair a phone\". The phone must be on the same Wi-Fi as the PC.",
+                color = Tap.Muted, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 420.dp),
+            )
+            Spacer(Modifier.height(26.dp))
 
-        if (vm.pcs.isNotEmpty() && !vm.pairBusy) {
-            Spacer(Modifier.height(12.dp))
-            TextButton(onClick = vm::cancelPairing) { Text("Cancel", color = Tap.Muted) }
-        }
+            if (vm.pairBusy) {
+                CircularProgressIndicator(color = Tap.Accent)
+                Spacer(Modifier.height(12.dp))
+                Text("Connecting…", color = Tap.Muted)
+            } else if (!byCode) {
+                TapButton("Scan the QR code", onScan, Modifier.widthIn(min = 240.dp), kind = TapButtonKind.Accent, icon = Icons.Filled.QrCodeScanner, big = true)
+                Spacer(Modifier.height(10.dp))
+                TapButton("Type the code instead", { byCode = true; vm.search() }, Modifier.widthIn(min = 240.dp), big = true)
+            } else {
+                CodeEntry(vm)
+                Spacer(Modifier.height(8.dp))
+                TextButton(onClick = { byCode = false }) { Text("Scan the QR code instead", color = Tap.Muted) }
+            }
 
-        Spacer(Modifier.height(28.dp))
-        Text(
-            "The connection is encrypted, and the app only talks to the PC you paired with.",
-            color = Tap.Muted.copy(alpha = 0.7f), fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 420.dp),
-        )
+            vm.pairError?.let {
+                Spacer(Modifier.height(16.dp))
+                Text(it, color = Tap.Bad, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 420.dp))
+            }
+
+            if (vm.pcs.isNotEmpty() && !vm.pairBusy) {
+                Spacer(Modifier.height(12.dp))
+                TextButton(onClick = vm::cancelPairing) { Text("Cancel", color = Tap.Muted) }
+            }
+
+            Spacer(Modifier.height(28.dp))
+            Text(
+                "The connection is encrypted, and the app only talks to the PC you paired with.",
+                color = Tap.Muted.copy(alpha = 0.7f), fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 420.dp),
+            )
+        }
+        // (after the page, so it sits on top of it and gets the tap)
+        IconButton(onClick = { vm.settingsOpen = true }, modifier = Modifier.align(Alignment.TopEnd).padding(4.dp)) {
+            Icon(Icons.Filled.Settings, contentDescription = "Settings", tint = Tap.Muted)
+        }
     }
 }
 

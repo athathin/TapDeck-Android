@@ -21,7 +21,7 @@ TapDeck for Android shows the deck of buttons you set up in TapDeck on your PC, 
 | Feature | Preview |
 | :-- | :-- |
 | **Your deck**<br>The buttons set up on the PC, in pages, with live readings like CPU and memory use. | <a href="docs/screenshots/deck.png"><img src="docs/screenshots/deck.png" width="240" alt="Your deck"></a> |
-| **Updates**<br>⋮ › Updates: installs new versions by itself, Check now, and the release notes. | <a href="docs/screenshots/updates.png"><img src="docs/screenshots/updates.png" width="240" alt="Updates"></a> |
+| **Updates**<br>⋮ › Settings › System: installs new versions by itself, Check now, and the release notes. | <a href="docs/screenshots/updates.png"><img src="docs/screenshots/updates.png" width="240" alt="Updates"></a> |
 
 ## Everything it does
 
@@ -38,7 +38,7 @@ TapDeck for Android shows the deck of buttons you set up in TapDeck on your PC, 
 
 ## Updates
 
-TapDeck keeps itself up to date from this page's releases (**⋮ › Updates**, on by default): once a day, when it opens, it downloads the latest release and hands it to Android's installer, which may ask you to confirm. After an update the **release notes** show what changed, once (*Don't show again* turns that off; the same panel shows them any time). [Report a bug, request a feature, or share a thought](https://github.com/athathin/TapDeck-Android/issues/new/choose).
+TapDeck keeps itself up to date from this page's releases (**⋮ › Settings › System**, on by default): once a day, when it opens, it downloads the latest release and hands it to Android's installer, which may ask you to confirm. After an update the **release notes** show what changed, once (*Don't show again* turns that off; the same panel shows them any time). [Report a bug, request a feature, or share a thought](https://github.com/athathin/TapDeck-Android/issues/new/choose).
 
 ## Build from source
 

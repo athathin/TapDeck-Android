@@ -28,12 +28,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.RadioButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material.icons.filled.Edit
@@ -49,10 +45,8 @@ import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.material.icons.filled.Brightness6
 import com.athathin.tapdeck.data.DeckAnswer
 import com.athathin.tapdeck.data.PageInfo
-import com.athathin.tapdeck.data.ScreenOn
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -64,16 +58,13 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PowerSettingsNew
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -181,9 +172,7 @@ private fun TopBar(vm: MainViewModel) {
     val pc = vm.current ?: return
     var pcMenu by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
-    var updates by remember { mutableStateOf(false) }
     var confirmRemove by remember { mutableStateOf(false) }
-    var screen by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf(false) }
 
     // held sideways, the bar is one short line, so the keys get the height
@@ -254,32 +243,19 @@ private fun TopBar(vm: MainViewModel) {
         Box {
             IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "Menu", tint = Tap.Muted) }
             TapMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                DropdownMenuItem(
-                    text = { Text("Screen…") },
-                    leadingIcon = { Icon(Icons.Filled.Brightness6, null) },
-                    onClick = { menu = false; screen = true },
-                )
-                CheckItem("Follow the app in front", vm.followFront, vm::toggleFollowFront)
-                CheckItem("Vibrate on press", vm.vibrate, vm::toggleVibrate)
+                DropdownMenuItem(text = { Text("Settings") }, leadingIcon = { Icon(Icons.Filled.Settings, null) },
+                                 onClick = { menu = false; vm.settingsOpen = true })
                 if (pc.wake.isNotEmpty()) {
                     DropdownMenuItem(text = { Text("Wake ${pc.shown}") }, leadingIcon = { Icon(Icons.Filled.PowerSettingsNew, null) },
                                      onClick = { menu = false; vm.wake() })
                 }
                 DropdownMenuItem(text = { Text("Rename ${pc.shown}…") }, leadingIcon = { Icon(Icons.Filled.Edit, null) },
                                  onClick = { menu = false; renaming = true })
-                DropdownMenuItem(text = { Text("Updates…") }, leadingIcon = { Icon(Icons.Filled.Refresh, null) },
-                                 onClick = { menu = false; updates = true })
                 HorizontalDivider()
                 DropdownMenuItem(text = { Text("Remove ${pc.shown}") }, leadingIcon = { Icon(Icons.Filled.Close, null) },
                                  onClick = { menu = false; confirmRemove = true })
             }
         }
-    }
-
-    if (screen) ScreenDialog(vm) { screen = false }
-
-    if (updates) androidx.compose.ui.window.Dialog(onDismissRequest = { updates = false }) {
-        com.athathin.tapdeck.updates.UpdatesSection()
     }
 
     if (renaming) {
@@ -402,7 +378,7 @@ private fun Key(vm: MainViewModel, button: DeckButton, size: Dp) {
         shape = shape,
         color = when {
             armed || muted -> lerp(Tap.Key, Tap.Bad, 0.28f)
-            pressed -> Color(0xFF30344A)
+            pressed -> Tap.KeyHover
             else -> keyColor(button)
         },
     ) {
@@ -770,85 +746,6 @@ private fun Pages(vm: MainViewModel, deck: DeckAnswer, modifier: Modifier) {
 }
 
 /** When the screen stays on, when it dims, and full screen: for a phone that lives on the desk as a deck. */
-@Composable
-private fun ScreenDialog(vm: MainViewModel, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = { TapButton("Done", onDismiss, kind = TapButtonKind.Accent) },
-        title = { Text("Screen") },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("Keep the screen on", color = Tap.Text, fontWeight = FontWeight.SemiBold)
-                Choice("Never", vm.screenOn == ScreenOn.Never) { vm.chooseScreenOn(ScreenOn.Never) }
-                Choice("While charging", vm.screenOn == ScreenOn.WhileCharging) { vm.chooseScreenOn(ScreenOn.WhileCharging) }
-                Choice("Always", vm.screenOn == ScreenOn.Always) { vm.chooseScreenOn(ScreenOn.Always) }
-
-                Spacer(Modifier.height(14.dp))
-                val canDim = vm.screenOn != ScreenOn.Never
-                Text("Dim it when nobody touches it", color = if (canDim) Tap.Text else Tap.Muted, fontWeight = FontWeight.SemiBold)
-                Text(
-                    if (canDim) "The first touch only wakes it up: no button is pressed." else "While the screen is kept on.",
-                    color = Tap.Muted, fontSize = 12.sp,
-                )
-                for (minutes in listOf(0, 1, 5)) {
-                    Choice(afterLabel(minutes), vm.dimMinutes == minutes, enabled = canDim) { vm.chooseDim(minutes) }
-                }
-
-                Spacer(Modifier.height(14.dp))
-                Text("Clock screen", color = Tap.Text, fontWeight = FontWeight.SemiBold)
-                Text("A big clock after a while without a touch (portrait or landscape). A touch goes back to the deck.",
-                     color = Tap.Muted, fontSize = 12.sp)
-                for (minutes in listOf(0, 1, 5, 10, 15, 30, 60)) {
-                    Choice(afterLabel(minutes), vm.clockMinutes == minutes) { vm.chooseClock(minutes) }
-                }
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { vm.toggleOledCare() }.padding(vertical = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    TapSwitch(vm.oledCare, Modifier.padding(start = 4.dp, end = 14.dp, top = 12.dp, bottom = 12.dp))
-                    Column {
-                        Text("OLED care", color = Tap.Text)
-                        Text("The clock is dimmed and moves a few pixels every minute, so it can't burn in.",
-                             color = Tap.Muted, fontSize = 12.sp)
-                    }
-                }
-
-                Spacer(Modifier.height(10.dp))
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { vm.toggleFullScreen() }.padding(vertical = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    TapSwitch(vm.fullScreen, Modifier.padding(start = 4.dp, end = 14.dp, top = 12.dp, bottom = 12.dp))
-                    Text("Full screen (hide Android's bars)", color = Tap.Text)
-                }
-            }
-        },
-    )
-}
-
-private fun afterLabel(minutes: Int) = when (minutes) {
-    0 -> "Never"
-    1 -> "After 1 minute"
-    60 -> "After 1 hour"
-    else -> "After $minutes minutes"
-}
-
-@Composable
-private fun Choice(text: String, selected: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).selectable(selected, enabled = enabled, onClick = onClick).padding(vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        TapRadio(selected, Modifier.padding(start = 4.dp, end = 14.dp, top = 11.dp, bottom = 11.dp), enabled = enabled)
-        Text(text, color = if (enabled) Tap.Text else Tap.Muted)
-    }
-}
-/** A menu line with an on/off switch at the end. */
-@Composable
-private fun CheckItem(text: String, checked: Boolean, onClick: () -> Unit) {
-    DropdownMenuItem(text = { Text(text) }, leadingIcon = { Spacer(Modifier.size(24.dp)) }, trailingIcon = { TapSwitch(checked) }, onClick = onClick)
-}
-
 @Composable
 private fun CheckMark(checked: Boolean) {
     if (checked) Icon(Icons.Filled.Check, null) else Spacer(Modifier.size(24.dp))
