@@ -3,6 +3,15 @@
 What changed in each version of TapDeck. The newest version is always on the
 [releases page](https://github.com/athathin/TapDeck-Android/releases/latest), and TapDeck installs it by itself (⋮ › Settings › System).
 
+## 0.2.1 (22 Dec 2026)
+
+Changed:
+- Looking for a new version no longer runs into GitHub's limit of 60 checks an hour, which all your apps and devices on one connection
+  share. If GitHub still says no, the app tells you when to try again instead of showing "403".
+
+Fixed:
+- Release notes that couldn't be loaded right after an update are shown the next time the app opens.
+
 ## 0.2.0 (19 Dec 2026)
 
 New:
