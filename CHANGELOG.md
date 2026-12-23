@@ -3,6 +3,12 @@
 What changed in each version of TapDeck. The newest version is always on the
 [releases page](https://github.com/athathin/TapDeck-Android/releases/latest), and TapDeck installs it by itself (⋮ › Settings › System).
 
+## 0.2.2 (23 Dec 2026)
+
+Fixed:
+- When the PC's address changes, the phone finds it again by itself, also when the PC is on this phone's own hotspot. Before, it had
+  to be paired again.
+
 ## 0.2.1 (22 Dec 2026)
 
 Changed:

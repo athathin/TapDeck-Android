@@ -13,8 +13,8 @@ android {
         applicationId = "com.athathin.tapdeck"
         minSdk = 26          // Android 8.0: also old phones kept as a desk deck
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.2.1"
+        versionCode = 5
+        versionName = "0.2.2"
     }
 
     buildTypes {
